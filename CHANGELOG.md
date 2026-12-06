@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-06)
+
+### 修复（验收反馈）
+- **约束似然不再放行非法路径**：此前 `score_path` 不感知约束，
+  `log_likelihood` 只在分母 log Z 施加约束，导致 BIO 规则禁止的标签序列
+  仍获得正常分子分数，按似然阈值筛选可能放行非法结果。
+  现 `score_path` 新增 `constraints : Constraints?` 参数（**签名变更**），
+  非法路径返回 neg_inf（log 域 −inf）；`log_likelihood` 分子分母使用同一组
+  约束，非法路径似然 ≈ −1e308，任何有限阈值筛选必然拒收。
+  无约束（None）语义与旧版完全一致。
+- 新增 `constraint_likelihood_wbtest.mbt` 回归测试 3 个：非法路径 −inf、
+  合法路径分数不变、似然阈值筛选只留合法路径。测试总数 39。
 
 ### CI 强化（无库代码变更）
 - CLI 冒烟补全：`--bioes` 单 token S-PER 解码、`--nbest 5` top-5 输出、

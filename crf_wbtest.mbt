@@ -169,7 +169,9 @@ test "score_path equals viterbi score on decoded path" {
   }
   let emit = [[0.5, 1.0, 0.0], [0.0, 0.2, 1.5], [1.0, 0.0, 0.3]]
   let vp = crf.viterbi(emit, None, None) catch { e => fail(e.message()) }
-  let sp = crf.score_path(emit, vp.tags, None) catch { e => fail(e.message()) }
+  let sp = crf.score_path(emit, vp.tags, None, None) catch {
+    e => fail(e.message())
+  }
   close(sp, vp.score, "score_path == viterbi")
 }
 
@@ -192,7 +194,9 @@ fn bad_trans_raises() -> Bool {
 ///|
 fn bad_tag_raises() -> Bool {
   let crf = Crf::uniform(2) catch { _ => return false }
-  let _ = crf.score_path([[0.0, 0.0]], [5], None) catch { _ => return true }
+  let _ = crf.score_path([[0.0, 0.0]], [5], None, None) catch {
+    _ => return true
+  }
   false
 }
 

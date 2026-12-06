@@ -25,7 +25,7 @@ test "properties: score <= logZ, marginals normalized, nbest consistent" {
       e => fail(e.message())
     }
     assert_true(vp.score <= lz + 1.0e-9, msg="score must not exceed logZ")
-    let sp = crf.score_path(emit, vp.tags, None) catch {
+    let sp = crf.score_path(emit, vp.tags, None, None) catch {
       e => fail(e.message())
     }
     close(sp, vp.score, "score_path == viterbi")

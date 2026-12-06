@@ -58,7 +58,7 @@ pub fn Crf::marginals_batch(Self, Array[Array[Array[Double]]], Array[Array[Bool]
 pub fn Crf::nbest(Self, Array[Array[Double]], Array[Bool]?, Constraints?, Int32) -> Array[DecodedPath] raise CrfError
 pub fn Crf::new(Int32, Array[Double], Array[Double], Array[Array[Double]]) -> Self raise CrfError
 pub fn Crf::posterior_decode(Self, Array[Array[Double]], Array[Bool]?, Constraints?) -> Array[Int32] raise CrfError
-pub fn Crf::score_path(Self, Array[Array[Double]], Array[Int32], Array[Bool]?) -> Double raise CrfError
+pub fn Crf::score_path(Self, Array[Array[Double]], Array[Int32], Array[Bool]?, Constraints?) -> Double raise CrfError
 pub fn Crf::tag_count(Self) -> Int32
 pub fn Crf::to_json(Self) -> String
 pub fn Crf::uniform(Int32) -> Self raise CrfError

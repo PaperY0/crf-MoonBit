@@ -63,11 +63,15 @@ pub fn Crf::log_partition(
 
 ///|
 /// 给定标签路径的未归一化 log 分数（分子）。
+/// constraints 非 None 时校验路径合法性（起始/结束/相邻转移）：
+/// 违反约束的路径返回 neg_inf（log 域 -inf），保证按分数/似然筛选
+/// 不会放行 BIO/BIOES 等规则禁止的标签序列。
 pub fn Crf::score_path(
   self : Crf,
   emissions : Array[Array[Double]],
   tags : Array[Int32],
   mask : Array[Bool]?,
+  constraints : Constraints?,
 ) -> Double raise CrfError {
   let e = effective_emissions(emissions, mask, self.num_tags)
   let len = e.length()
@@ -75,6 +79,9 @@ pub fn Crf::score_path(
     raise CrfError::EmptySequence
   }
   check_tags(tags, len, self.num_tags)
+  if !self.validate_path(tags, constraints) {
+    return neg_inf
+  }
   let mut s = self.start_transitions[tags[0]] + e[0][tags[0]]
   for t in 1..<len {
     s = s + self.transitions[tags[t - 1]][tags[t]] + e[t][tags[t]]
@@ -84,6 +91,8 @@ pub fn Crf::score_path(
 
 ///|
 /// 对数似然 log P(tags | emissions) = score_path - log Z。
+/// 分子与分母使用同一组 constraints：违反约束的路径分子为 neg_inf，
+/// 似然 ≈ -1e308，按似然阈值筛选时必然拒收非法序列。
 /// 训练时最小化其相反数即为 CRF 损失（本库专注推理，训练在下游框架完成）。
 pub fn Crf::log_likelihood(
   self : Crf,
@@ -93,7 +102,7 @@ pub fn Crf::log_likelihood(
   constraints : Constraints?,
 ) -> Double raise CrfError {
   let e = effective_emissions(emissions, mask, self.num_tags)
-  let sp = self.score_path(emissions, tags, mask)
+  let sp = self.score_path(emissions, tags, mask, constraints)
   let lz = forward_logz(self, e, constraints)
   sp - lz
 }

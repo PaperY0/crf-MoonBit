@@ -15,7 +15,7 @@ test "coverage: empty sequence raises across all APIs" {
   assert_true(raises(() => crf.viterbi(empty, None, None)))
   assert_true(raises(() => crf.nbest(empty, None, None, 2)))
   assert_true(raises(() => crf.log_partition(empty, None, None)))
-  assert_true(raises(() => crf.score_path(empty, [], None)))
+  assert_true(raises(() => crf.score_path(empty, [], None, None)))
   assert_true(raises(() => crf.log_likelihood(empty, [], None, None)))
   assert_true(raises(() => crf.marginals(empty, None, None)))
   assert_true(raises(() => crf.posterior_decode(empty, None, None)))
@@ -35,7 +35,7 @@ test "coverage: shape validation errors" {
   let crf = Crf::uniform(2) catch { e => fail(e.message()) }
   assert_true(raises(() => crf.decode([[0.0, 0.0, 0.0]], None, None)))
   assert_true(raises(() => crf.decode([[0.0, 0.0]], Some([true, false]), None)))
-  assert_true(raises(() => crf.score_path([[0.0, 0.0]], [0, 1], None)))
+  assert_true(raises(() => crf.score_path([[0.0, 0.0]], [0, 1], None, None)))
   assert_true(raises(() => crf.nbest([[0.0, 0.0]], None, None, 0)))
 }
 

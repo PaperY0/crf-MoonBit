@@ -29,7 +29,8 @@ MoonBit 生态里**没有线性链 CRF 推理库**。三轮查重确认空白：
 - **精确 n-best** `nbest`：每个状态保留至多 n 条最优部分路径，逐位置扩展，返回降序前 n 条
 - **配分函数** `log_partition`：前向算法求 log Z（max-shift logsumexp，数值稳定）
 - **边际概率** `marginals`：前向–后向算法求每个位置每个标签的 P(y_t = j | x)
-- **路径打分** `score_path` 与**条件对数似然** `log_likelihood`（= score − log Z ≤ 0）
+- **路径打分** `score_path` 与**条件对数似然** `log_likelihood`（= score − log Z ≤ 0）；
+  传入约束时，违反 BIO/BIOES 规则的路径得分为 −inf，按似然筛选不会放行非法序列
 - **批解码** `decode_batch`
 - **后验解码** `posterior_decode`：逐位置边际最大（MBR 准则），与 Viterbi 全局最优互补；
   `validate_path` 校验任意路径在约束下的合法性
@@ -129,7 +130,7 @@ pub fn Crf::viterbi(Crf, emissions, mask?, ca?) -> DecodedPath raise CrfError
 pub fn Crf::nbest(Crf, emissions, mask?, ca?, n : Int32) -> Array[DecodedPath] raise CrfError
 pub fn Crf::log_partition(Crf, emissions, mask?, ca?) -> Double raise CrfError
 pub fn Crf::marginals(Crf, emissions, mask?, ca?) -> Array[Array[Double]] raise CrfError
-pub fn Crf::score_path(Crf, emissions, path : Array[Int32], mask?) -> Double raise CrfError
+pub fn Crf::score_path(Crf, emissions, path : Array[Int32], mask?, ca?) -> Double raise CrfError
 pub fn Crf::log_likelihood(Crf, emissions, path, mask?, ca?) -> Double raise CrfError
 pub fn Crf::decode_batch(Crf, batch, masks?, ca?) -> Array[Array[Int32]] raise CrfError
 pub fn Crf::marginals_batch(Crf, batch, masks?, ca?) -> Array[Array[Array[Double]]] raise CrfError
@@ -173,7 +174,7 @@ pub suberror CrfError { InvalidShape(String); EmptySequence; InvalidTags(String)
 - 另有手写不变量测试：零权重模型退化为逐位置 softmax、BIO 禁止非法 I-after-O、
   n-best 首条等于 Viterbi 且降序、mask padding 等价、JSON 往返、错误路径。
 
-**36 个测试在 wasm / wasm-gc / js 三后端全部通过**，`moon check --target all` 四后端 0 警告；
+**39 个测试在 wasm / wasm-gc / js 三后端全部通过**，`moon check --target all` 四后端 0 警告；
 **库代码行覆盖率 100%**（见 [`COVERAGE.md`](COVERAGE.md)，CLI 由 CI 冒烟覆盖）；
 性能基准见 [`BENCH.md`](BENCH.md)（`moon bench --release`）。
 
@@ -313,7 +314,7 @@ torchcrf's forward / Viterbi / forward–backward recursions: 13 fixed-seed vect
 + 3 BIO + 3 BIOES) assert exact Viterbi paths and score / log Z / marginals within 1e-6.
 Beyond Viterbi, the library offers posterior (marginal-argmax) decoding, path validation,
 per-position confidence (max marginal probability and Shannon entropy), and exact n-best.
-**36 tests pass on wasm, wasm-gc, js, and native (ubuntu CI)** with 100% library line coverage;
+**39 tests pass on wasm, wasm-gc, js, and native (ubuntu CI)** with 100% library line coverage;
 `moon check --target all` is warning-free on all four backends. Local native test execution needs a working C toolchain for the MoonBit runtime (a Windows
 msys2 header issue is unrelated to this library); CI also covers native on ubuntu.
 
