@@ -174,7 +174,7 @@ pub suberror CrfError { InvalidShape(String); EmptySequence; InvalidTags(String)
 - 另有手写不变量测试：零权重模型退化为逐位置 softmax、BIO 禁止非法 I-after-O、
   n-best 首条等于 Viterbi 且降序、mask padding 等价、JSON 往返、错误路径。
 
-**39 个测试在 wasm / wasm-gc / js 三后端全部通过**，`moon check --target all` 四后端 0 警告；
+**40 个测试在 wasm / wasm-gc / js 三后端全部通过**，`moon check --target all` 四后端 0 警告；
 **库代码行覆盖率 100%**（见 [`COVERAGE.md`](COVERAGE.md)，CLI 由 CI 冒烟覆盖）；
 性能基准见 [`BENCH.md`](BENCH.md)（`moon bench --release`）。
 
@@ -190,7 +190,7 @@ python tools/gen_vectors.py # 重新生成参考向量（CI 校验逐字节可�
 > 再做端到端验证；参考向量本身由独立 numpy 实现生成，不依赖 torch。
 > CI 另有手动触发的 `torchcrf-diff` workflow：在 ubuntu 安装 CPU 版 torch + pytorch-crf，
 > 用 torchcrf 自身的 decode/score/normalizer（float64）生成 5 条差分向量
-> （权重经导出脚本往返），与 MoonBit 库对拍，最近一次运行 44/44 全过。
+> （权重经导出脚本往返），与 MoonBit 库对拍，最近一次运行 45/45 全过。
 
 ## 示例
 
@@ -314,7 +314,7 @@ torchcrf's forward / Viterbi / forward–backward recursions: 13 fixed-seed vect
 + 3 BIO + 3 BIOES) assert exact Viterbi paths and score / log Z / marginals within 1e-6.
 Beyond Viterbi, the library offers posterior (marginal-argmax) decoding, path validation,
 per-position confidence (max marginal probability and Shannon entropy), and exact n-best.
-**39 tests pass on wasm, wasm-gc, js, and native (ubuntu CI)** with 100% library line coverage;
+**40 tests pass on wasm, wasm-gc, js, and native (ubuntu CI)** with 100% library line coverage;
 `moon check --target all` is warning-free on all four backends. Local native test execution needs a working C toolchain for the MoonBit runtime (a Windows
 msys2 header issue is unrelated to this library); CI also covers native on ubuntu.
 

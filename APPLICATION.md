@@ -38,9 +38,9 @@ crf-MoonBit（MoonBit 模块名 `PaperY0/crf`，MIT 许可证，当前版本 0.2
 
 ## 8. GitHub 仓库与有效提交
 
-仓库：https://github.com/PaperY0/crf-MoonBit （公开，CI 全绿；mooncakes 已发布 `PaperY0/crf@0.2.0`）。
+仓库：https://github.com/PaperY0/crf-MoonBit （公开，CI 全绿；mooncakes 已发布 `PaperY0/crf@0.3.1`）。
 
-共 32 个有效提交，无空提交、无意义拆分或重复提交，完整清单见仓库 git 历史。代表性提交：
+共 38 个有效提交，无空提交、无意义拆分或重复提交，完整清单见仓库 git 历史。代表性提交：
 
 - `edf3696` 初始版本：核心推理库 + 约束 + I/O + CLI + CI
 - `1832b07` 后验解码 + 约束路径校验
@@ -53,6 +53,7 @@ crf-MoonBit（MoonBit 模块名 `PaperY0/crf`，MIT 许可证，当前版本 0.2
 - `ef66962` 性能基准 + BENCH.md
 - `0e9ea45` 真实 pytorch-crf 差分对拍 CI
 - `2f8ee18` CLI 冒烟补全 + 每后端覆盖率门禁
+- `d6278a6` 修复验收反馈：约束似然拒收非法路径（score_path/log_likelihood 感知约束）
 - `b2434d9` 发版 v0.2.0
 
-质量证据：39 个测试 × wasm / wasm-gc / js / native 四后端全过；13 条独立 numpy 参考向量交叉验证（路径精确相等、数值误差 <1e-6）；库代码行覆盖率三后端均 100%（CI 每后端设门禁）；torchcrf 差分对拍 44/44 全过。
+质量证据：40 个测试 × wasm / wasm-gc / js / native 四后端全过；13 条独立 numpy 参考向量交叉验证（路径精确相等、数值误差 <1e-6）；库代码行覆盖率三后端均 100%（CI 每后端设门禁）；torchcrf 差分对拍 45/45 全过；约束下穷举全路径似然和为 1（归一化）。

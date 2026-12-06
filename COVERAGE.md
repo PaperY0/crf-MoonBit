@@ -14,7 +14,7 @@
 - 行覆盖率 100% 不证明算法无遗漏；数值正确性由独立 numpy 参考的
   13 条交叉验证向量与性质测试保证（见 README「正确性验证」）。
 
-## 覆盖构成（39 个测试）
+## 覆盖构成（40 个测试）
 
 | 层 | 文件 | 内容 |
 | --- | --- | --- |
@@ -24,13 +24,13 @@
 | 新 API | `posterior_wbtest.mbt` / `confidence_wbtest.mbt` | 后验解码、路径校验、置信度/熵与手算对照 |
 | 批量与标签名 | `batch_wbtest.mbt` / `labels_wbtest.mbt` | marginals_batch/confidence_batch 与逐条等价、空批、掩码长度错误；decode_labels/DecodedPath::labels 映射与越界错误 |
 | 错误分支 | `coverage_wbtest.mbt` | 空序列、维度校验、不可满足约束、JSON 错误、标签集错误、批解码、logsumexp 边界、NaN/Inf 非有限输入守卫 |
-| 约束似然回归 | `constraint_likelihood_wbtest.mbt` | 非法 BIO 路径 score_path/log_likelihood 必为 −inf、合法路径分数不变、似然阈值筛选只留合法路径 |
+| 约束似然回归 | `constraint_likelihood_wbtest.mbt` | 非法 BIO 路径 score_path/log_likelihood 必为 −inf、合法路径分数不变、似然阈值筛选只留合法路径；穷举 K3/K5 全路径断言合法路径似然和为 1（归一化） |
 | 黑盒 | `crf_test.mbt` | 仅 `@crf` 公开 API 冒烟 |
 
 ## 复现
 
 ```bash
-moon test                      # 39/39（wasm）
-moon test --target wasm-gc,js  # 39/39 × 2
+moon test                      # 40/40（wasm）
+moon test --target wasm-gc,js  # 40/40 × 2
 moon test --target <t> --enable-coverage && moon coverage analyze  # 逐后端覆盖率
 ```

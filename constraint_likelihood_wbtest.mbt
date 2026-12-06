@@ -74,3 +74,76 @@ test "constrained score_path rejects illegal start and end tags" {
   }
   assert_true(legal_end)
 }
+
+///|
+test "constrained likelihood normalizes over all legal paths (exhaustive)" {
+  // K=3、T=3：穷举全部 27 条路径。合法路径的 exp(log_likelihood) 之和
+  // 必须为 1（约束分布是归一化的合法概率分布），非法路径似然必须为 −inf。
+  let tags3 = ["O", "B-PER", "I-PER"]
+  let ca = bio_mask(tags3) catch { e => fail(e.message()) }
+  let k = 3
+  let start = Array::makei(k, j => sin_w(5, j, 0.7))
+  let end = Array::makei(k, j => sin_w(105, j, 0.7))
+  let trans = Array::makei(k, i => Array::makei(k, j => sin_w(5 + i, j, 0.9)))
+  let emit = Array::makei(3, t => Array::makei(k, j => sin_w(15 + t, j, 1.5)))
+  let crf = Crf::new(k, start, end, trans) catch { e => fail(e.message()) }
+  let mut total = 0.0
+  let mut free_total = 0.0
+  let mut legal_count = 0
+  for a in 0..<k {
+    for b in 0..<k {
+      for c in 0..<k {
+        let p = [a, b, c]
+        let ok = crf.validate_path(p, Some(ca)) catch { e => fail(e.message()) }
+        let ll = crf.log_likelihood(emit, p, None, Some(ca)) catch {
+          e => fail(e.message())
+        }
+        if ok {
+          legal_count += 1
+          total = total + @math.exp(ll)
+        } else {
+          assert_true(ll <= -1.0e300, msg="illegal path must be -inf")
+        }
+        let llf = crf.log_likelihood(emit, p, None, None) catch {
+          e => fail(e.message())
+        }
+        free_total = free_total + @math.exp(llf)
+      }
+    }
+  }
+  assert_true(legal_count > 0 && legal_count < 27)
+  close(total, 1.0, "BIO: sum over legal paths == 1")
+  close(free_total, 1.0, "unconstrained: sum over all paths == 1")
+  // BIOES K=5、T=3：穷举全部 125 条路径，同样断言归一化。
+  let tags5 = ["O", "B-PER", "I-PER", "E-PER", "S-PER"]
+  let ce = bioes_mask(tags5) catch { e => fail(e.message()) }
+  let k5 = 5
+  let start5 = Array::makei(k5, j => sin_w(9, j, 0.7))
+  let end5 = Array::makei(k5, j => sin_w(109, j, 0.7))
+  let trans5 = Array::makei(k5, i => Array::makei(k5, j => sin_w(9 + i, j, 0.9)))
+  let emit5 = Array::makei(3, t => Array::makei(k5, j => sin_w(27 + t, j, 1.5)))
+  let crf5 = Crf::new(k5, start5, end5, trans5) catch { e => fail(e.message()) }
+  let mut total5 = 0.0
+  let mut legal5 = 0
+  for a in 0..<k5 {
+    for b in 0..<k5 {
+      for c in 0..<k5 {
+        let p = [a, b, c]
+        let ok = crf5.validate_path(p, Some(ce)) catch {
+          e => fail(e.message())
+        }
+        let ll = crf5.log_likelihood(emit5, p, None, Some(ce)) catch {
+          e => fail(e.message())
+        }
+        if ok {
+          legal5 += 1
+          total5 = total5 + @math.exp(ll)
+        } else {
+          assert_true(ll <= -1.0e300, msg="illegal BIOES path must be -inf")
+        }
+      }
+    }
+  }
+  assert_true(legal5 > 0 && legal5 < 125)
+  close(total5, 1.0, "BIOES: sum over legal paths == 1")
+}
