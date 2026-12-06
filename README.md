@@ -190,7 +190,7 @@ python tools/gen_vectors.py # 重新生成参考向量（CI 校验逐字节可�
 > 再做端到端验证；参考向量本身由独立 numpy 实现生成，不依赖 torch。
 > CI 另有手动触发的 `torchcrf-diff` workflow：在 ubuntu 安装 CPU 版 torch + pytorch-crf，
 > 用 torchcrf 自身的 decode/score/normalizer（float64）生成 5 条差分向量
-> （权重经导出脚本往返），与 MoonBit 库对拍，最近一次运行 41/41 全过。
+> （权重经导出脚本往返），与 MoonBit 库对拍，最近一次运行 44/44 全过。
 
 ## 示例
 
